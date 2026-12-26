@@ -12,7 +12,7 @@
 | Region | eu-north-1 (لو موديل Bedrock مش متاح فيها نتفق على غيرها) |
 | S3 bucket | vendorshield-docs-YOUR-ACCOUNT-ID (private) |
 
-**الوضع الحالي:** الواجهة Demo. البيانات في المتصفح (localStorage / IndexedDB)، والدخول تمثيلي، ومفيش Database ولا AWS متوصلين. الربط هو شغلنا الجاي.
+**الوضع الحالي:** الدخول والمستخدمين شغالين على السيرفر وقاعدة البيانات. باقي الصفحات لسه Demo في المتصفح، ومفيش AWS متوصل.
 
 ## 2. البرومبت (انسخه كله للـ AI، وزود سطر دورك من قسم 3)
 
@@ -27,9 +27,11 @@ STACK
 - AWS: boto3 with the EC2 IAM role. S3 bucket vendorshield-docs-YOUR-ACCOUNT-ID (private),
   Amazon Bedrock for analysis. Region eu-north-1. Never put access keys in code.
 
-EXISTING FILES (extend them, do not rewrite)
-index.html, styles.css, liquid.js, api.js (the ONLY place that calls the backend),
-store.js (demo state and risk formula), auth.js (demo login), pages.js (page renderers), app.js (events).
+PROJECT LAYOUT (work only inside your own module folder)
+app.py auto-registers modules/<name>/routes.py (a Blueprint called bp); do not edit app.py.
+core/ (db, models, security helpers) and web/ (shell, styles.css, js/api.js is the only fetch wrapper) are shared.
+modules/{auth,vendors,risk,ai,reports}: routes.py, models.py, web/pages.js, test_<name>.py, README.md.
+In web/pages.js register pages with VS.pages.x, buttons with VS.actions['x'], forms with VS.forms.id.
 
 THEME: "Liquid Glass", dark only
 - Use only the CSS variables in styles.css :root. No new hex colors.
@@ -73,7 +75,7 @@ Question ids and weights: mfa 5, access 3, encrypt 5, backup 4, incident 4, test
 
 SECURITY (mandatory)
 - Check role on the server for every route; a vendor can only reach rows with their own vendor_id.
-- Escape all user text in HTML (VSPages.esc).
+- Escape all user text in HTML (esc from VS).
 - Uploads: allow pdf, docx, xlsx, png, jpg only, max 15 MB, random S3 key, presigned URL to download.
 - Write an audit_logs row for every important action.
 
@@ -85,7 +87,7 @@ and explain it in simple Arabic so I can discuss it.
 ## 3. سطر كل شخص (يتزود آخر البرومبت)
 
 **الأول — Login & IAM**
-`MY ROLE: auth and roles. Build users table, /api/login, /api/logout, /api/me, /api/users, a roles_required decorator for teammates, connect auth.js to the API, remove demo accounts, and add audit logging for sign-in. Help me with IAM least privilege.`
+`MY ROLE: auth and IAM. Login and roles already work in modules/auth; help me with IAM least privilege, hardening and tests.`
 
 **الثاني — Vendors & S3**
 `MY ROLE: vendors and documents. Build vendors and documents tables and APIs, S3 upload with boto3, Block Public Access, encryption, presigned downloads, connect the Vendors and Document center pages.`
@@ -100,7 +102,4 @@ and explain it in simple Arabic so I can discuss it.
 `MY ROLE: dashboard API, risk reports saved to S3, audit trail page, CloudWatch logs (optional), and collect the three security tests into the final report.`
 
 ## 4. قواعد الشغل
-- كود الدخول (الأول) هو الأساس، والباقي يستخدم `roles_required`.
-- كل واحد على Branch باسمه في GitHub، وحد تاني يراجع قبل الدمج.
-- ممنوع رفع باسوردات أو مفاتيح AWS أو ملف الـ Database على GitHub.
-- محدش يغير أسماء الجداول أو الـ APIs أو ألوان الثيم من غير اتفاق.
+شوف [GIT_GUIDE.md](GIT_GUIDE.md).
